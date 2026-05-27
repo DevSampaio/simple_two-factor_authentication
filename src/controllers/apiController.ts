@@ -39,16 +39,14 @@ export const login = async (req: Request, res: Response) => {
     if (user) {
       const isMatch = await bcrypt.compare(password, user.password);
       if (isMatch && user.token == token) {
-        res
-          .status(200)
-          .json({
-            success: {
-              name: user.name,
-              email: user.email,
-              position: user.position,
-              wage: user.wage,
-            },
-          });
+        res.status(200).json({
+          success: {
+            name: user.name,
+            email: user.email,
+            position: user.position,
+            wage: user.wage,
+          },
+        });
       } else {
         res.status(400).json({ Error: "Senha incorreta ou token inválido" });
       }
@@ -56,33 +54,35 @@ export const login = async (req: Request, res: Response) => {
       res.status(400).json({ Error: "Usuário não encontrado" });
     }
   } else {
-    res
-      .status(400)
-      .json({
-        Error:
-          "ATENÇÃO: email, senha e token são obrigatórios para a realização do login.",
-      });
+    res.status(400).json({
+      Error:
+        "ATENÇÃO: email, senha e token são obrigatórios para a realização do login.",
+    });
   }
 };
 
 export const removeUser = async (req: Request, res: Response) => {
-  if (req.body.email && req.body.password && req.body.position) {
-    let { email, password } = req.body;
+  if (req.body.email && req.body.password && req.body.id) {
+    let { email, password, id } = req.body;
     email = email.toLowerCase();
     const user = await prisma.user.findUnique({ where: { email } });
-    if (user) {
-      const isMatch = await bcrypt.compare(password, user.password);
-      if (isMatch) {
-        const remove = await prisma.user.delete({ where: { email } });
-        res.status(200).json({ success: "Usuário excluído com sucesso!" });
+    const who = await prisma.user.findUnique({ where: { id } });
+    if (user && user.position === "manager" && who) {
+      const isMath = await bcrypt.compare(password, user.password);
+      if (isMath) {
+        const remove = await prisma.user.delete({ where: { id } });
+        res.status(201).json({ success: "Usuário excluído com sucesso!" });
       } else {
-        res.status(400).json({ Error: "senha/email incorreta" });
+        res.status(400).json({ error: "Senha incorreta" });
       }
     } else {
-      res.status(400).json({ Error: "Usuário não encontrado..." });
+      res
+        .status(400)
+        .json({
+          error:
+            "Usuario não existe ou incorreto, lembra-se apenas manager pode acessar esse menu!",
+        });
     }
-  } else {
-    res.status(400).json({ Error: "Informações incompletas ou incorretas..." });
   }
 };
 
@@ -95,12 +95,12 @@ export const list = async (req: Request, res: Response) => {
       const isMatch = await bcrypt.compare(password, user.password);
       if (isMatch) {
         const manyUsers = await prisma.user.findMany();
-        const list = manyUsers.map((i) => {
+        const list = manyUsers.map((user) => {
           return {
-            name: i.name,
-            email: i.email,
-            position: i.position,
-            wage: i.wage,
+            name: user.name,
+            email: user.email,
+            position: user.position,
+            wage: user.wage,
           };
         });
         return res.status(200).json(list);
@@ -108,12 +108,10 @@ export const list = async (req: Request, res: Response) => {
         res.status(400).json({ password: "Senha incorreta" });
       }
     } else {
-      res
-        .status(400)
-        .json({
-          Error:
-            "Usuário não encontrado, lembra-se apenas manager pode consultar a lista!!",
-        });
+      res.status(400).json({
+        Error:
+          "Usuário não encontrado, lembra-se apenas manager pode consultar a lista!!",
+      });
     }
   } else {
     res.status(400).json({ Error: "Informações incompletas ou incorretas..." });
