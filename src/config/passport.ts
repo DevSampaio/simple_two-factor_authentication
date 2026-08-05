@@ -6,7 +6,7 @@ import jwt from "jsonwebtoken";
 
 dotenv.config();
 
-const notAuthorized = {status: 401, message: 'Sem autorização'}
+const notAuthorized = {status: 401, message: 'Sem autorização'};
 
 const options = {
   jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),

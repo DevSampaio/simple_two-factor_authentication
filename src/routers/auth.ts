@@ -1,11 +1,10 @@
 import express from 'express';
-import { list, login, register, removeUser } from '../controllers/apiController.js';
+import { register } from '../controllers/registerController.js';
+import { login } from '../controllers/loginController.js';
+import { list } from '../controllers/listController.js';
+import { removeUser } from '../controllers/removeController.js';
 
 const router = express.Router();
-
-export const ping = router.get('/ping', (req,res) => {
-  res.end('ping: {pong}');
-});
 
 router.post('/register', register);
 router.post('/login', login);
