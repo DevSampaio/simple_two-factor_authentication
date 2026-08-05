@@ -3,26 +3,39 @@ import prisma from "../libs/prisma.js";
 import bcrypt from "bcrypt";
 
 export const removeUser = async (req: Request, res: Response) => {
-  if (req.body.email && req.body.password && req.body.id) {
-    let { email, password, id } = req.body;
-    email = email.toLowerCase();
-    const user = await prisma.user.findUnique({ where: { email } });
-    const who = await prisma.user.findUnique({ where: { id } });
-    if (user && user.position === "manager" && who) {
-      const isMath = await bcrypt.compare(password, user.password);
-      if (isMath) {
-        const remove = await prisma.user.delete({ where: { id } });
-        res.status(201).json({ success: "Usuário excluído com sucesso!" });
+  try {
+    if ((req.body.email, req.body.password, req.body.id)) {
+      let { email, password, id } = req.body;
+
+      email = email.toLowerCase();
+
+      const user = await prisma.user.findFirst();
+
+      if (user && user.position === "manager") {
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (isMatch) {
+          const searchId = await prisma.user.findFirst({ where: { id } });
+          if (searchId) {
+            const deleteUser = await prisma.user.delete({ where: { id } });
+            res.status(200).json({ success: `usuário ${searchId.name} deletado com sucesso`});
+          } else {
+            return res.status(400).json({ error: "Id não encontrado!" });
+          }
+        } else {
+          return res.status(400).json({ error: "Senha incorreta." });
+        }
       } else {
-        res.status(400).json({ error: "Senha incorreta" });
+        return res.status(400).json({
+          error:
+            "Usuário não encontrado, Lembra-se apenas o manager pode apagar um usuário!",
+        });
       }
     } else {
-      res
+      return res
         .status(400)
-        .json({
-          error:
-            "Usuario não existe ou incorreto, lembra-se apenas manager pode acessar esse menu!",
-        });
+        .json({ error: "Preencha todas informações necessarias." });
     }
+  } catch {
+    return res.status(500).json({ error: "Erro no servidor!" });
   }
 };

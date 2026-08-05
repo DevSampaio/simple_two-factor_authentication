@@ -3,7 +3,8 @@ import prisma from "../libs/prisma.js";
 import bcrypt from 'bcrypt';
 
 export const login = async (req: Request, res: Response) => {
-  if (req.body.email && req.body.password && req.body.token) {
+  try{
+      if (req.body.email && req.body.password && req.body.token) {
     let { email, password, token } = req.body;
     email = email.toLowerCase();
     const user = await prisma.user.findUnique({ where: { email } });
@@ -29,5 +30,8 @@ export const login = async (req: Request, res: Response) => {
       Error:
         "ATENÇÃO: email, senha e token são obrigatórios para a realização do login.",
     });
+  }
+  }catch{
+    return res.status(500).json({error: "Erro no servidor."});
   }
 };
