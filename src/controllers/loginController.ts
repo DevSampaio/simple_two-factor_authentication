@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import prisma from "../libs/prisma.js";
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
 
 export const login = async (req: Request, res: Response) => {
   try{
@@ -11,12 +12,19 @@ export const login = async (req: Request, res: Response) => {
     if (user) {
       const isMatch = await bcrypt.compare(password, user.password);
       if (isMatch && user.code === code) {
+
+        const token = jwt.sign(
+          {id: user.id},
+          process.env.JWT_SECRET as string,
+          {expiresIn: "1h"});
+
         res.status(200).json({
           success: {
             name: user.name,
             email: user.email,
             position: user.position,
             wage: user.wage,
+            token
           },
         });
       } else {
@@ -28,7 +36,7 @@ export const login = async (req: Request, res: Response) => {
   } else {
     res.status(400).json({
       Error:
-        "ATENÇÃO: email, senha e token são obrigatórios para a realização do login.",
+        "ATENÇÃO: email, senha e o codigo são obrigatórios para a realização do login.",
     });
   }
   }catch{
