@@ -4,13 +4,13 @@ import bcrypt from 'bcrypt';
 
 export const login = async (req: Request, res: Response) => {
   try{
-      if (req.body.email && req.body.password && req.body.token) {
-    let { email, password, token } = req.body;
+      if (req.body.email && req.body.password && req.body.code) {
+    let { email, password, code } = req.body;
     email = email.toLowerCase();
     const user = await prisma.user.findUnique({ where: { email } });
     if (user) {
       const isMatch = await bcrypt.compare(password, user.password);
-      if (isMatch && user.token == token) {
+      if (isMatch && user.code === code) {
         res.status(200).json({
           success: {
             name: user.name,
@@ -20,7 +20,7 @@ export const login = async (req: Request, res: Response) => {
           },
         });
       } else {
-        res.status(400).json({ Error: "Senha incorreta ou token inválido" });
+        res.status(400).json({ Error: "Senha incorreta ou codigo inválido." });
       }
     } else {
       res.status(400).json({ Error: "Usuário não encontrado" });

@@ -1,7 +1,6 @@
 import type { Request, Response } from "express";
 import prisma from "../libs/prisma.js";
 import bcrypt from "bcrypt";
-import { generateToken } from "../config/passport.js";
 import { sendToken } from "./emailController.js";
 
 export const register = async (req: Request, res: Response) => {
@@ -16,15 +15,12 @@ export const register = async (req: Request, res: Response) => {
       const hasUser = await prisma.user.findUnique({ where: { email } });
       if (!hasUser) {
         const hash = await bcrypt.hash(password, 5);
+        const code = crypto.randomUUID();
         const newUser = await prisma.user.create({
-          data: { name, email, position, wage, password: hash },
+          data: { name, email, position, wage, password: hash, code },
         });
-        const token = generateToken({ id: newUser.id });
-        await prisma.user.update({
-          where: { id: newUser.id },
-          data: { token },
-        });
-        await sendToken(newUser.email, token, newUser.name);
+   
+        await sendToken(newUser.email, code, newUser.name);
         res.status(200).json({ success: "Usuário criado com sucesso" });
       } else {
         res.json({ Error: "Usuário já existe no banco de dados..." });
