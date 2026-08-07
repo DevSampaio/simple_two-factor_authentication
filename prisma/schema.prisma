@@ -14,5 +14,5 @@ model user {
   position String
   wage String 
   password String
-  token String? @unique
+  code String? @unique
 }

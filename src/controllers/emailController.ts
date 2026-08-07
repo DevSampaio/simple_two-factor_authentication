@@ -12,11 +12,11 @@ export const transport = nodemailer.createTransport({
   },
 });
 
-export const sendToken = async (to: string, token: string, name: string) => {
+export const sendToken = async (to: string, code: string, name: string) => {
   await transport.sendMail({
     from: '"Meu App" <no-reply@meuapp.com>',
     to,
-    subject: "Seu token de acesso",
+    subject: "Seu Codigo de acesso",
     html: `
     <!DOCTYPE html>
 <html lang="pt-BR">
@@ -70,7 +70,7 @@ export const sendToken = async (to: string, token: string, name: string) => {
               "
             >
               Recebemos uma solicitação de login em sua conta.
-              Utilize o token abaixo para concluir a autenticação.
+              Utilize o Codigo abaixo para concluir a autenticação.
             </p>
 
             <div
@@ -97,7 +97,7 @@ export const sendToken = async (to: string, token: string, name: string) => {
                   line-height: 1.5;
                 "
               >
-                ${token}
+                ${code}
               </code>
             </div>
 
